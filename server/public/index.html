@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystat · Global board</title>
+<meta name="description" content="The Keystat global typing board: weekly speed, accuracy and consistency of people who chose to share them.">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f5f1; --card: #ffffff; --ink: #17181c; --soft: #63666f; --line: #e3e1da;
+    --accent: #4f46e5; --accent-ink: #ffffff; --gold: #b7791f; --row: #f3f2ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111216; --card: #1a1c22; --ink: #eceef2; --soft: #9a9eaa; --line: #2b2e37;
+            --accent: #8b85ff; --accent-ink: #111216; --gold: #e6b450; --row: #20232b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 20px 64px; }
+  header p { color: var(--soft); margin: 6px 0 0; max-width: 56ch; }
+  h1 { font-size: 34px; line-height: 1.15; margin: 0; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin: 32px 0 14px; }
+  .seg { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .seg button { border: 0; background: none; color: var(--soft); font: inherit; font-size: 14px;
+                padding: 6px 12px; border-radius: 7px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+  select { font: inherit; font-size: 14px; color: var(--ink); background: var(--card);
+           border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .week { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+  .week button { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line);
+                 background: var(--card); color: var(--ink); font: inherit; cursor: pointer; }
+  .week button:disabled { opacity: .35; cursor: default; }
+  .week output { min-width: 150px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
+  button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+       color: var(--soft); padding: 14px 18px 10px; border-bottom: 1px solid var(--line); }
+  td { padding: 12px 18px; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:nth-child(-n+3) td.rank { color: var(--gold); font-weight: 700; }
+  td.rank { width: 64px; color: var(--soft); }
+  td.value { font-weight: 650; }
+  th.num, td.num { text-align: right; }
+  .state { padding: 44px 24px; text-align: center; color: var(--soft); }
+  .state strong { display: block; color: var(--ink); font-size: 18px; margin-bottom: 4px; }
+  footer { margin-top: 28px; color: var(--soft); font-size: 14px; }
+  footer p { margin: 6px 0; }
+  @media (max-width: 560px) { .week { margin-left: 0; } .mins { display: none; } h1 { font-size: 28px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Keystat <span>global board</span></h1>
+    <p>Weekly typing figures from people who chose to share them. Handles only: no names, no emails, and never anything anyone typed.</p>
+  </header>
+
+  <div class="controls">
+    <div class="seg" id="metric" role="group" aria-label="Rank by">
+      <button data-v="speed" aria-pressed="true">Speed</button>
+      <button data-v="accuracy" aria-pressed="false">Accuracy</button>
+      <button data-v="consistency" aria-pressed="false">Consistency</button>
+    </div>
+    <label><span hidden>Kind of typing</span>
+      <select id="mode" aria-label="Kind of typing">
+        <option value="all">All typing</option>
+        <option value="prose">Writing</option>
+        <option value="coding">Coding</option>
+        <option value="terminal">Terminal</option>
+        <option value="prompting">Prompting</option>
+        <option value="chat">Chat</option>
+        <option value="browser">Browser</option>
+        <option value="other">Other</option>
+      </select>
+    </label>
+    <div class="week">
+      <button id="prev" aria-label="Earlier week">‹</button>
+      <output id="weekLabel" aria-live="polite"></output>
+      <button id="next" aria-label="Later week">›</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <table id="table" hidden>
+      <thead><tr><th>Rank</th><th>Handle</th><th class="num" id="valueHead">Speed</th><th class="num mins">Active</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="state" id="state" role="status"><strong>Loading the board…</strong></div>
+  </div>
+
+  <footer>
+    <p id="explain"></p>
+    <p>To be ranked you need 120 active minutes in the week. Days that look machine-typed are left out. Boards are for fun, not prizes.</p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var MS_DAY = 86400000;
+  var state = { metric: "speed", mode: "all", monday: mondayOf(new Date()) };
+  var thisMonday = state.monday;
+  var explain = {
+    speed: "Speed is the typical words per minute of your typing bursts over the week.",
+    accuracy: "Accuracy is the share of keystrokes that did not need correcting, weighted by time typing.",
+    consistency: "Consistency is the number of days in the week you met your own daily goal."
+  };
+  var heads = { speed: "WPM", accuracy: "Accuracy", consistency: "Goal days" };
+  var el = function (id) { return document.getElementById(id); };
+
+  // Monday (UTC) of the ISO week holding `date`.
+  function mondayOf(date) {
+    var d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+    return d.getTime();
+  }
+  function isoWeek(monday) {
+    var thursday = new Date(monday + 3 * MS_DAY);
+    var year = thursday.getUTCFullYear();
+    var week = 1 + Math.round((thursday.getTime() - mondayOf(new Date(Date.UTC(year, 0, 4))) - 3 * MS_DAY) / (7 * MS_DAY));
+    return year + "-W" + (week < 10 ? "0" : "") + week;
+  }
+  function label(monday) {
+    var f = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", timeZone: "UTC" });
+    var range = f.format(new Date(monday)) + " – " + f.format(new Date(monday + 6 * MS_DAY));
+    return monday === thisMonday ? "This week · " + range : range;
+  }
+  function shown(metric, value) {
+    if (metric === "accuracy") return (value * 100).toFixed(1) + "%";
+    if (metric === "consistency") return value + (value === 1 ? " day" : " days");
+    return value.toFixed(1);
+  }
+  function minutes(value) {
+    var m = Math.round(value);
+    return m >= 60 ? Math.floor(m / 60) + "h " + (m % 60) + "m" : m + "m";
+  }
+  function message(title, detail) {
+    el("table").hidden = true;
+    var box = el("state");
+    box.hidden = false;
+    box.textContent = "";
+    var strong = document.createElement("strong");
+    strong.textContent = title;
+    box.appendChild(strong);
+    if (detail) box.appendChild(document.createTextNode(detail));
+  }
+
+  var request = 0;
+  function load() {
+    var mine = ++request;
+    el("weekLabel").textContent = label(state.monday);
+    el("next").disabled = state.monday >= thisMonday;
+    el("valueHead").textContent = heads[state.metric];
+    el("explain").textContent = explain[state.metric];
+    var url = "/v1/public/global?week=" + isoWeek(state.monday) + "&mode=" + state.mode + "&metric=" + state.metric;
+    fetch(url).then(function (response) {
+      return response.json().then(function (body) { return { ok: response.ok, body: body }; });
+    }).then(function (result) {
+      if (mine !== request) return;
+      if (!result.ok) return message("The board could not be loaded", result.body.error || "");
+      var rows = result.body.rows;
+      if (!rows.length) return message("Nobody is ranked here yet", "No one has 120 active minutes for this week and kind of typing.");
+      var body = el("rows");
+      body.textContent = "";
+      rows.forEach(function (row) {
+        var tr = document.createElement("tr");
+        [["rank", row.rank], ["", row.handle], ["value num", shown(state.metric, row.value)], ["num mins", minutes(row.active_minutes)]]
+          .forEach(function (cell) {
+            var td = document.createElement("td");
+            if (cell[0]) td.className = cell[0];
+            td.textContent = cell[1];
+            tr.appendChild(td);
+          });
+        body.appendChild(tr);
+      });
+      el("state").hidden = true;
+      el("table").hidden = false;
+    }).catch(function () {
+      if (mine === request) message("The board could not be loaded", "Check your connection and try again.");
+    });
+  }
+
+  el("metric").addEventListener("click", function (event) {
+    var button = event.target.closest("button");
+    if (!button) return;
+    state.metric = button.dataset.v;
+    Array.prototype.forEach.call(el("metric").children, function (b) { b.setAttribute("aria-pressed", String(b === button)); });
+    load();
+  });
+  el("mode").addEventListener("change", function (event) { state.mode = event.target.value; load(); });
+  el("prev").addEventListener("click", function () { state.monday -= 7 * MS_DAY; load(); });
+  el("next").addEventListener("click", function () { if (state.monday < thisMonday) { state.monday += 7 * MS_DAY; load(); } });
+  load();
+})();
+</script>
+</body>
+</html>

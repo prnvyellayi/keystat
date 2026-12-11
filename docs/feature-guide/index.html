@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keystat feature guide</title>
+<meta name="claude:search" content="A guide to every feature of Keystat, a macOS menu-bar app that measures typing during real work. Each feature is listed with what it does, how to use it, and whether it has been verified, is built but untested live, is blocked, or is not built. A reference document with status pills, command examples and screenshots of simulated data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: one reading column of feature lists, a sticky contents rail beside it on wide screens. */
+  --paper: #f6f7f9;
+  --panel: #ffffff;
+  --ink: #16202e;
+  --ink-soft: #55627a;
+  --rule: #dde2ea;
+  --accent: #1f5fd0;
+  --ok: #17794a;      --ok-bg: #e2f3ea;
+  --warn: #8a5a00;    --warn-bg: #fbefd2;
+  --stop: #a3312b;    --stop-bg: #f9e3e1;
+  --none: #55627a;    --none-bg: #e9ecf1;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --body: "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #10151d; --panel: #182029; --ink: #e6ebf3; --ink-soft: #9aa7bd; --rule: #2a3442;
+    --accent: #7fb0ff;
+    --ok: #6fd3a0; --ok-bg: #143526; --warn: #f0c36a; --warn-bg: #3a2c0c;
+    --stop: #f29a93; --stop-bg: #3d1a18; --none: #9aa7bd; --none-bg: #232c38;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #10151d; --panel: #182029; --ink: #e6ebf3; --ink-soft: #9aa7bd; --rule: #2a3442;
+  --accent: #7fb0ff;
+  --ok: #6fd3a0; --ok-bg: #143526; --warn: #f0c36a; --warn-bg: #3a2c0c;
+  --stop: #f29a93; --stop-bg: #3d1a18; --none: #9aa7bd; --none-bg: #232c38;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--body); }
+a { color: var(--accent); }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+code, kbd { font: 0.86em var(--mono); background: var(--none-bg); padding: 0.1em 0.35em; border-radius: 4px; }
+kbd { border: 1px solid var(--rule); }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px 80px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+@media (min-width: 980px) { .wrap { grid-template-columns: 200px minmax(0, 1fr); } }
+
+header.top { max-width: 1120px; margin: 0 auto; padding: 44px 20px 28px; }
+header.top h1 { font: 600 2.5rem/1.05 var(--display); margin: 0 0 12px; letter-spacing: 0.005em; text-wrap: balance; }
+header.top p { max-width: 66ch; margin: 0 0 10px; color: var(--ink-soft); }
+header.top p strong { color: var(--ink); font-weight: 600; }
+
+nav.rail { font-size: 0.9rem; }
+nav.rail ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+nav.rail a { color: var(--ink-soft); text-decoration: none; display: block; padding: 3px 0; }
+nav.rail a:hover { color: var(--accent); }
+@media (min-width: 980px) {
+  nav.rail { position: sticky; top: 20px; align-self: start; }
+  nav.rail ul { flex-direction: column; gap: 2px; border-left: 2px solid var(--rule); padding-left: 14px; }
+}
+
+main { display: flex; flex-direction: column; gap: 44px; min-width: 0; }
+section h2 { font: 600 1.55rem/1.15 var(--display); margin: 0 0 6px; text-wrap: balance; }
+section > p.lede { margin: 0 0 16px; color: var(--ink-soft); max-width: 66ch; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 0; padding: 14px 16px; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; }
+.legend div { display: flex; gap: 8px; align-items: baseline; font-size: 0.9rem; color: var(--ink-soft); }
+
+.pill { display: inline-block; font: 500 0.72rem/1 var(--mono); letter-spacing: 0.03em; text-transform: uppercase; padding: 5px 7px; border-radius: 5px; white-space: nowrap; }
+.pill.ok { color: var(--ok); background: var(--ok-bg); }
+.pill.warn { color: var(--warn); background: var(--warn-bg); }
+.pill.stop { color: var(--stop); background: var(--stop-bg); }
+.pill.none { color: var(--none); background: var(--none-bg); }
+
+.features { list-style: none; margin: 0; padding: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; }
+.features > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px 18px; padding: 14px 16px; border-top: 1px solid var(--rule); }
+.features > li:first-child { border-top: 0; }
+@media (min-width: 700px) { .features > li { grid-template-columns: minmax(0, 1fr) 132px; align-items: start; } }
+.features h3 { font: 600 1rem/1.3 var(--body); margin: 0 0 3px; }
+.features p { margin: 0; color: var(--ink-soft); max-width: 62ch; font-size: 0.95rem; }
+.features p + p { margin-top: 5px; }
+.features .how { font-size: 0.88rem; }
+.features .state { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
+.features .state small { color: var(--ink-soft); font-size: 0.78rem; line-height: 1.35; }
+
+.formula { background: var(--panel); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 10px; padding: 16px 18px; }
+.formula .eq { font: 500 1.05rem/1.4 var(--mono); margin: 0 0 10px; overflow-x: auto; }
+.formula ul { margin: 0; padding-left: 20px; color: var(--ink-soft); max-width: 66ch; }
+.formula li { margin: 3px 0; }
+
+figure { margin: 16px 0 0; }
+figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--panel); }
+figure.narrow img { max-width: 340px; }
+figcaption { font-size: 0.82rem; color: var(--ink-soft); margin-top: 6px; }
+.shots { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 700px) { .shots.two { grid-template-columns: 340px minmax(0, 1fr); align-items: start; } }
+
+.table-scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 8px 14px; border-top: 1px solid var(--rule); vertical-align: top; }
+thead th { border-top: 0; font-weight: 600; color: var(--ink-soft); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+td:first-child { white-space: nowrap; }
+td code { background: none; padding: 0; }
+footer { max-width: 1120px; margin: 0 auto; padding: 0 20px 48px; color: var(--ink-soft); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Keystat feature guide</h1>
+  <p><strong>Keystat is a macOS menu-bar app that measures how you type during real work:</strong> speed, accuracy, which keys and letter pairs cost you time, and when you type best. It stores counts and timings only, never what you type.</p>
+  <p>This guide lists every feature, how to use it, and how far it has been checked. State as of 10 December 2026. Screenshots show simulated typing, not anyone's real data.</p>
+</header>
+
+<div class="wrap">
+<nav class="rail" aria-label="Contents">
+  <ul>
+    <li><a href="#status">Reading the status</a></li>
+    <li><a href="#speed">How speed is counted</a></li>
+    <li><a href="#capture">Capture and privacy</a></li>
+    <li><a href="#modes">Modes</a></li>
+    <li><a href="#surfaces">Where you see it</a></li>
+    <li><a href="#insights">Insights</a></li>
+    <li><a href="#coaching">Coaching and practice</a></li>
+    <li><a href="#editor">Editor extension</a></li>
+    <li><a href="#boards">Leaderboards</a></li>
+    <li><a href="#sharing">Sharing and sync</a></li>
+    <li><a href="#install">Installing</a></li>
+    <li><a href="#commands">Commands</a></li>
+    <li><a href="#missing">Not built</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<section id="status">
+  <h2>Reading the status</h2>
+  <p class="lede">Every feature below carries one of four labels. Most of Keystat was built faster than a person could try it, so the labels matter.</p>
+  <div class="legend">
+    <div><span class="pill ok">Verified</span> Seen working, on real typing or in an automated check that exercises it end to end.</div>
+    <div><span class="pill warn">Built, untried</span> Written and tested in pieces, but nobody has used it in the running app.</div>
+    <div><span class="pill stop">Blocked</span> Built, but macOS or a missing account stops it working.</div>
+    <div><span class="pill none">Not built</span> Does not exist yet.</div>
+  </div>
+</section>
+
+<section id="speed">
+  <h2>How speed is counted</h2>
+  <p class="lede">The headline number is correct words per minute of actual typing.</p>
+  <div class="formula">
+    <p class="eq">net WPM = correct words ÷ typing minutes</p>
+    <ul>
+      <li><strong>Correct word:</strong> a word whose final form the Mac's dictionary knows, in your own languages. A word you typed wrong and then fixed counts as correct.</li>
+      <li><strong>Not counted:</strong> punctuation, spaces, and runs of brackets or operators.</li>
+      <li><strong>Taken as correct without checking:</strong> numbers, tokens with digits, short all-capital abbreviations, and any word whose start you deleted.</li>
+      <li><strong>Typing minutes:</strong> the gaps between keystrokes of 3 seconds or less, added up. A longer pause is left out entirely. The threshold is adjustable from 2 to 10 seconds.</li>
+      <li><strong>Names and jargon</strong> the dictionary does not know count as not correct. Teach macOS the word (right-click, Learn Spelling) and it counts.</li>
+    </ul>
+  </div>
+  <ul class="features" style="margin-top:16px">
+    <li><div><h3>Net WPM</h3><p>Correct words per typing minute. Shown for sentences; code has its own measure.</p></div>
+      <div class="state"><span class="pill ok">Verified</span><small>On real typing</small></div></li>
+    <li><div><h3>Lines per minute, for code</h3><p>Return presses per typing minute in Coding and Terminal. Words mean little in code, so this is its headline.</p><p class="how">Lines the editor or an AI inserted are not counted; Return used to accept a completion is.</p></div>
+      <div class="state"><span class="pill ok">Verified</span><small>On real typing</small></div></li>
+    <li><div><h3>Gross WPM</h3><p>Every character key ÷ 5 per typing minute. The usual convention for raw speed, in five-character units, so it is not directly comparable with net.</p></div>
+      <div class="state"><span class="pill ok">Verified</span></div></li>
+    <li><div><h3>Accuracy</h3><p>1 − (characters deleted ÷ characters typed). Counts every correction, not only mistakes left in.</p></div>
+      <div class="state"><span class="pill ok">Verified</span></div></li>
+    <li><div><h3>Correction cost, rhythm, median burst</h3><p>Seconds per hour spent backspacing and retyping; how even your keystroke timing is; the speed of a typical burst, so one lucky run does not set the number.</p></div>
+      <div class="state"><span class="pill ok">Verified</span><small>Automated tests</small></div></li>
+    <li><div><h3>Working-session time</h3><p>Time at the keyboard with no gap over 5 minutes. A glance at an excluded app does not break it.</p></div>
+      <div class="state"><span class="pill ok">Verified</span><small>On real typing</small></div></li>
+  </ul>
+</section>
+
+<section id="capture">
+  <h2>Capture and privacy</h2>
+  <p class="lede">Keystat listens to key presses across every app and keeps only numbers.</p>
+  <ul class="features">
+    <li><div><h3>Background capture</h3><p>A listen-only tap on key presses. It cannot change or block what you type. Only physical key presses count: text expanders and automation are dropped.</p><p class="how">Needs the Input Monitoring permission, granted once in System Settings.</p></div>
+      <div class="state"><span class="pill ok">Verified</span><small>On real typing</small></div></li>
+    <li><div><h3>Nothing typed is ever stored</h3><p>The word in progress is held in memory until it is checked, then overwritten. The database holds counts per key, per letter pair, per hour and per mode, plus burst lengths.</p></div>
+      <div class="state"><span class="pill ok">Verified</span><small>Schema test</small></div></li>
+    <li><div><h3>What we store</h3><p>A screen and a command that show your actual database in plain language, with a delete-all.</p><p class="how"><code>keystat store</code> · <code>keystat store --delete-all</code></p></div>
+      <div class="state"><span class="pill ok">Verified</span><small>Command; button not clicked</small></div></li>
+    <li><div><h3>Excluded apps</h3><p>Password managers and Keystat's own windows record nothing, not even counts. The tap is switched off while one is in front.</p><p class="how"><code>keystat exclude &lt;app&gt;</code></p></div>
+      <div class="state"><span class="pill ok">Verified</span></div></li>
+    <li><div><h3>Pause</h3><p>Stops capture until you resume, or for a set time.</p><p class="how"><code>keystat pause 1h</code> · <code>keystat resume</code> · <kbd>⌃⌥⌘P</kbd></p></div>
+      <div class="state"><span class="pill ok">Verified</span><small>Command</small><span class="pill warn">Built, untried</span><small>Hotkey</small></div></li>
+    <li><div><h3>Blind time</h3><p>While a password field or Terminal's Secure Keyboard Entry is active, macOS hides every key from every app. Keystat records how long that lasted and which app held it, so the gap is not mistaken for idle time. The lock screen is left out.</p></div>
+      <div class="state"><span class="pill ok">Verified</span><small>Named Chrome and the login window correctly</small></div></li>
+    <li><div><h3>Permission that survives rebuilds</h3><p>Local builds are signed with a fixed identity, so macOS treats each build as the same app.</p><p class="how"><code>scripts/dev-signing.sh</code>, once per Mac.</p></div>
+      <div class="state"><span class="pill ok">Verified</span></div></li>
+  </ul>
+</section>
+
+<section id="modes">
+  <h2>Modes</h2>
+  <p class="lede">The frontmost app sets the mode, and the mode switches the moment focus changes. In coding apps, what you type decides further.</p>
+  <ul class="features">
+    <li><div><h3>Seven built-in modes</h3><p><strong>Prose</strong> (Pages, Word, Notes, Notion, Obsidian, Mail), <strong>Coding</strong> (Cursor, VS Code, Xcode, JetBrains, Zed, Sublime), <strong>Terminal</strong>, <strong>Chat</strong> (Slack, Teams, Messages, WhatsApp, Discord), <strong>Browser</strong>, <strong>Prompting</strong>, and <strong>Other</strong>.</p><p class="how"><code>keystat modes</code> · <code>keystat modes set &lt;app&gt; &lt;mode&gt;</code> · <code>keystat modes add &lt;name&gt;</code></p></div>
+      <div class="state"><span class="pill ok">Verified</span><small>On real typing</small></div></li>
+    <li><div><h3>Code or sentences, judged per burst</h3><p>In a coding or terminal app, each burst is judged from counts of what was typed: code symbols, identifiers shaped like code, dictionary words. Code stays in Coding. Sentences, such as a prompt to an AI agent, go to Prompting.</p></div>
+      <div class="state"><span class="pill ok">Verified</span><small>On real typing; thresholds are a first guess</small></div></li>
+    <li><div><h3>The editor decides, when the extension is installed</h3><p>The editor extension tells Keystat, live, whether typing landed in a real code file. Typing in a <code>.py</code> file is Coding. Typing in the agent chat box, the integrated terminal or a Markdown file is Prompting.</p></div>
+      <div class="state"><span class="pill warn">Built, untried</span><small>Each half tested; the live chain is not</small></div></li>
+    <li><div><h3>Composing input methods</h3><p>With Japanese, Chinese or transliteration input, words cannot be told apart, so every five characters stand in for one word.</p></div>
+      <div class="state"><span class="pill warn">Built, untried</span><small>Never run with a real input method</small></div></li>
+  </ul>
+</section>
+
+<section id="surfaces">
+  <h2>Where you see it</h2>
+  <p class="lede">Keystat lives in the menu bar and opens no window of its own.</p>
+  <ul class="features">
+    <li><div><h3>Menu-bar readout</h3><p>Your speed while you type sentences, today's typing time when idle, and a dot in the mode's colour. Reads "Blind" while secure input hides your keys.</p></div>
+      <div class="state"><span class="pill warn">Built, untried</span><small>Nobody has watched it update</small></div></li>
+    <li><div><h3>Menu-bar panel</h3><p>Click the item for today at a glance: speed, accuracy, typing time, typing by hour, where you typed, goal progress, and pause controls.</p></div>
+      <div class="state"><span class="pill warn">Built, untried</span><small>Checked in renders, not clicked</small></div></li>
+    <li><div><h3>Dashboard</h3><p>Overview, keyboard heatmap, letter pairs, practice, leaderboards, app rules, and what is stored. One click from the panel.</p><p class="how"><code>keystat open</code></p></div>
+      <div class="state"><span class="pill warn">Built, untried</span><small>Checked in renders, not clicked</small></div></li>
+    <li><div><h3>Command line</h3><p>Every figure is available as text or JSON, for scripts and status lines.</p><p class="how">Every command accepts <code>--json</code>. See <a href="#commands">Commands</a>.</p></div>
+      <div class="state"><span class="pill ok">Verified</span></div></li>
+    <li><div><h3>Desktop widgets</h3><p>Small: speed, accuracy and a goal ring. Medium: typing by hour and by mode. Large: an hour-by-weekday grid and the three keys that slip most.</p><p class="how">macOS refused the widget from an unsigned build. With the local signing identity it now registers, but nobody has checked whether it appears in the widget gallery.</p></div>
+      <div class="state"><span class="pill stop">Blocked</span><small>Likely needs an Apple Developer ID</small></div></li>
+  </ul>
+  <div class="shots two">
+    <figure class="narrow"><img src="panel.png" alt="The menu-bar panel showing 75 words per minute, accuracy, typing time, a chart of typing by hour, a list of modes, and a goal progress bar." loading="lazy"><figcaption>The menu-bar panel. Simulated data.</figcaption></figure>
+    <figure><img src="widgets.png" alt="Three desktop widgets: a small one with speed, accuracy and a goal ring; a medium one with typing by hour and by mode; a large one with a weekday-by-hour grid and three keys that slip most." loading="lazy"><figcaption>The three widget sizes, drawn offscreen. Simulated data.</figcaption></figure>
+  </div>
+  <figure><img src="overview.png" alt="The dashboard overview with tiles for speed in sentences, speed in code, accuracy and active typing, followed by cards for peak hours, last week, the daily goal, charts and a by-mode table." loading="lazy"><figcaption>The dashboard overview. Simulated data.</figcaption></figure>
+</section>
+
+<section id="insights">
+  <h2>Insights</h2>
+  <p class="lede">What the numbers add up to.</p>
+  <ul class="features">
+    <li><div><h3>Keyboard heatmap</h3><p>Error rate per key, on a picture of the keyboard, labelled from the layout you use.</p></div>
+      <div class="state"><span class="pill ok">Verified</span><small>Render</small></div></li>
+    <li><div><h3>Costliest keys and letter pairs</h3><p>The keys and pairs whose slips cost the most time. A slip is charged to the key you meant, not the one you hit: typing "tj" for "th" counts against "th".</p><p class="how"><code>keystat week</code></p></div>
+      <div class="state"><span class="pill ok">Verified</span><small>Departs from the PRD's wording, on purpose</small></div></li>
+    <li><div><h3>Peak hours</h3><p>The two-hour window where your sentence speed is highest, once there are 7 days of data.</p></div>
+      <div class="state"><span class="pill ok">Verified</span><small>Simulated data</small></div></li>
+    <li><div><h3>Weekly report</h3><p>Last complete week against the one before: typing time, sentence speed, code speed, accuracy, best day, costliest pair, and one tip.</p><p class="how"><code>keystat report</code> · <code>keystat report notify on</code> for a Monday notification</p></div>
+      <div class="state"><span class="pill ok">Verified</span><small>Report</small><span class="pill warn">Built, untried</span><small>Notification</small></div></li>
+    <li><div><h3>Daily goal and streak</h3><p>Aim for a number of typing minutes or correct words a day. The streak counts days in a row the goal was met.</p><p class="how"><code>keystat goal minutes 60</code> · <code>keystat goal words 1500</code></p></div>
+      <div class="state"><span class="pill ok">Verified</span><small>Command and renders</small></div></li>
+    <li><div><h3>Keyboard and layout comparison</h3><p>Speed and accuracy per keyboard (built-in or external) and per layout, such as QWERTY against Colemak.</p><p class="how"><code>keystat keyboards</code></p></div>
+      <div class="state"><span class="pill warn">Built, untried</span><small>No external keyboard was available</small></div></li>
+    <li><div><h3>Typing during calls</h3><p>Typing while the microphone is in use is marked as "during a call", since it is usually note-taking. Dictation also uses the microphone.</p></div>
+      <div class="state"><span class="pill warn">Built, untried</span><small>Only the idle reading was seen</small></div></li>
+  </ul>
+  <figure><img src="keyboard.png" alt="The keyboard heatmap, with keys shaded by error rate, and a table of keys that cost the most time." loading="lazy"><figcaption>The keyboard heatmap. Simulated data.</figcaption></figure>
+</section>
+
+<section id="coaching">
+  <h2>Coaching and practice</h2>
+  <p class="lede">Nudges are all off by default.</p>
+  <ul class="features">
+    <li><div><h3>Break reminders</h3><p>A notification after a set number of minutes at the keyboard, measured by working-session time, not the clock.</p><p class="how"><code>keystat breaks 50</code></p></div>
+      <div class="state"><span class="pill warn">Built, untried</span><small>Timing tested; no notification seen</small></div></li>
+    <li><div><h3>Fatigue nudge</h3><p>A notification when, within one session, your typing slows by 15% and corrections rise by 1.5 points.</p><p class="how"><code>keystat fatigue on</code></p></div>
+      <div class="state"><span class="pill warn">Built, untried</span><small>Thresholds untuned</small></div></li>
+    <li><div><h3>Shortcut coach</h3><p>In code, counts long runs of arrow keys and of single deletes, and suggests the shortcut that replaces them.</p><p class="how"><code>keystat coach</code></p></div>
+      <div class="state"><span class="pill warn">Built, untried</span><small>Not run on real key presses</small></div></li>
+    <li><div><h3>Practice drills</h3><p>Lines of real words built from your five costliest letter pairs, typed inside Keystat's own window so practice never mixes with real-work numbers. A table shows each pair's real-work error rate before and since.</p><p class="how"><code>keystat practice</code> lists the pairs; the drill is in the dashboard.</p></div>
+      <div class="state"><span class="pill warn">Built, untried</span><small>Nobody has typed a drill</small></div></li>
+  </ul>
+  <figure><img src="practice.png" alt="The practice section, with a line of words to type, live speed and accuracy, and a table comparing error rates before and since practice." loading="lazy"><figcaption>Practice drills. Simulated data.</figcaption></figure>
+</section>
+
+<section id="editor">
+  <h2>Editor extension</h2>
+  <p class="lede">An optional extension for Cursor, VS Code, Windsurf and VSCodium. It tells Keystat what key presses cannot.</p>
+  <ul class="features">
+    <li><div><h3>Typing per language</h3><p>Keys you typed in code files, per language, against characters that arrived without being typed: paste, completion, snippets, AI edits. The editor cannot say which of those it was, so it is never labelled as AI.</p><p class="how"><code>keystat extension</code> installs it · <code>keystat editor</code> shows the result</p></div>
+      <div class="state"><span class="pill ok">Verified</span><small>Inside VS Code and Cursor</small></div></li>
+    <li><div><h3>Errors that appear and clear</h3><p>How many errors and warnings appeared and cleared in a file while you typed in it, from the editor's own checks. This is the nearest thing to syntax checking: Keystat itself never sees the file.</p></div>
+      <div class="state"><span class="pill ok">Verified</span><small>JSON only; other languages unchecked</small></div></li>
+    <li><div><h3>Counts only</h3><p>Per language and per minute, numbers and two short labels. Never code, file names, paths or error messages. No network code, no dependencies.</p></div>
+      <div class="state"><span class="pill ok">Verified</span></div></li>
+  </ul>
+</section>
+
+<section id="boards">
+  <h2>Leaderboards</h2>
+  <p class="lede">Opt-in boards that rank real-work typing, per mode and per week. Nothing is sent until you register a handle.</p>
+  <ul class="features">
+    <li><div><h3>Friends, team and global boards</h3><p>Create a board and share its code, or join one. Ranked by speed, accuracy or consistency, with 2 hours of typing in the week needed to qualify.</p><p class="how"><code>keystat board register &lt;handle&gt;</code> · <code>board create &lt;name&gt;</code> · <code>board join &lt;code&gt;</code></p></div>
+      <div class="state"><span class="pill stop">Blocked</span><small>Works on this Mac; no server is hosted</small></div></li>
+    <li><div><h3>What is shared, and nothing else</h3><p>Your handle, and per day and mode: net WPM, accuracy, typing minutes and word counts. Never keys, letter pairs, app names or hours of activity.</p><p class="how"><code>keystat board preview</code> prints exactly what would be sent, and sends nothing.</p></div>
+      <div class="state"><span class="pill ok">Verified</span><small>61 end-to-end checks</small></div></li>
+    <li><div><h3>No manager role</h3><p>Nobody can enrol anyone or see more than other members. You can hide your rank, leave, or delete everything you sent.</p><p class="how"><code>keystat board hide on</code> · <code>board leave &lt;code&gt;</code> · <code>board delete-me</code></p></div>
+      <div class="state"><span class="pill ok">Verified</span></div></li>
+    <li><div><h3>Network code kept apart</h3><p>Only a separate helper talks to the server. The capture process has no network code, and a test fails if any appears there.</p></div>
+      <div class="state"><span class="pill ok">Verified</span></div></li>
+  </ul>
+  <figure><img src="boards.png" alt="The boards section of the dashboard, with a ranked list of handles, pickers for board, mode and metric, and a note that boards are for fun." loading="lazy"><figcaption>A board in the dashboard. Made-up handles.</figcaption></figure>
+</section>
+
+<section id="sharing">
+  <h2>Sharing and sync</h2>
+  <ul class="features">
+    <li><div><h3>Shareable card</h3><p>A picture of last week: typing time, speeds, accuracy and a by-mode bar. No keys, pairs or app names.</p><p class="how"><code>keystat card --out week.png</code></p></div>
+      <div class="state"><span class="pill ok">Verified</span></div></li>
+    <li><div><h3>Export</h3><p>Hourly totals, keys and letter pairs as CSV or JSON, and an ActivityWatch bucket file.</p><p class="how"><code>keystat export hourly --csv</code> · <code>keystat export activitywatch</code></p></div>
+      <div class="state"><span class="pill ok">Verified</span><small>Not yet imported into ActivityWatch</small></div></li>
+    <li><div><h3>Raycast, tmux and Starship</h3><p>Raycast commands for today, pause and resume, and status-line snippets.</p><p class="how">In <code>integrations/</code>.</p></div>
+      <div class="state"><span class="pill warn">Built, untried</span><small>Run from a shell only</small></div></li>
+    <li><div><h3>Sync across your Macs</h3><p>Each Mac writes its totals to a folder you choose, such as one in iCloud Drive, and reads the other Macs' files. This stands in for iCloud sync, which needs an Apple entitlement this build cannot have.</p><p class="how"><code>keystat sync folder &lt;path&gt;</code> · <code>keystat today --all-macs</code></p></div>
+      <div class="state"><span class="pill warn">Built, untried</span><small>Two test databases, not two Macs</small></div></li>
+  </ul>
+  <figure class="narrow" style="max-width:520px"><img src="share-card.png" style="max-width:520px" alt="The shareable weekly card with typing time, sentence speed, code speed, accuracy and a by-mode bar." loading="lazy"><figcaption>The weekly card. Simulated data.</figcaption></figure>
+</section>
+
+<section id="install">
+  <h2>Installing</h2>
+  <ul class="features">
+    <li><div><h3>One command, from the source</h3><p>Builds the app, copies it to Applications and runs setup: privacy rules, the permission, start at login, the <code>keystat</code> command on your PATH, and the editor extension.</p><p class="how"><code>make install</code></p></div>
+      <div class="state"><span class="pill warn">Built, untried</span><small>Each step tested; never run end to end</small></div></li>
+    <li><div><h3>One line, without the source</h3><p>A script that downloads a released build, checks it against its checksum and signature, installs it and runs setup.</p><p class="how"><code>curl -fsSL &lt;address&gt; | sh</code></p></div>
+      <div class="state"><span class="pill stop">Blocked</span><small>Tested locally; nothing is published</small></div></li>
+    <li><div><h3>Apple Silicon and Intel</h3><p>One app for both processor types.</p></div>
+      <div class="state"><span class="pill warn">Built, untried</span><small>Intel half never run</small></div></li>
+    <li><div><h3>Homebrew</h3><p>A script generates the cask from a release.</p><p class="how"><code>scripts/make-cask.sh &lt;url&gt;</code></p></div>
+      <div class="state"><span class="pill stop">Blocked</span><small>Needs a notarized build</small></div></li>
+    <li><div><h3>Start at login</h3><p>Off until you turn it on.</p><p class="how"><code>keystat login on</code></p></div>
+      <div class="state"><span class="pill ok">Verified</span><small>Not across a real logout</small></div></li>
+  </ul>
+</section>
+
+<section id="commands">
+  <h2>Commands</h2>
+  <p class="lede">The <code>keystat</code> command ships inside the app. Every command accepts <code>--json</code>.</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>keystat status</code></td><td>Is capture running, the current mode, the permission, the editor extension</td></tr>
+      <tr><td><code>keystat today</code></td><td>Today's speed, accuracy and typing time, split by mode</td></tr>
+      <tr><td><code>keystat week</code></td><td>Seven days, with peak hours and the costliest letter pairs</td></tr>
+      <tr><td><code>keystat report</code></td><td>Last complete week against the one before, with one tip</td></tr>
+      <tr><td><code>keystat goal</code></td><td>Daily goal, today's progress and streak</td></tr>
+      <tr><td><code>keystat breaks</code> · <code>fatigue</code></td><td>Break reminders and the fatigue nudge</td></tr>
+      <tr><td><code>keystat pause</code> · <code>resume</code></td><td>Stop and restart capture</td></tr>
+      <tr><td><code>keystat modes</code> · <code>exclude</code></td><td>Which app counts as which mode, and which record nothing</td></tr>
+      <tr><td><code>keystat keyboards</code></td><td>Speed and accuracy per keyboard and layout</td></tr>
+      <tr><td><code>keystat coach</code></td><td>Shortcuts that would replace long arrow and delete runs</td></tr>
+      <tr><td><code>keystat practice</code></td><td>Letter pairs to practise, and whether practice carries over</td></tr>
+      <tr><td><code>keystat editor</code> · <code>extension</code></td><td>What the editor extension reported; install it</td></tr>
+      <tr><td><code>keystat board</code></td><td>Opt-in leaderboards</td></tr>
+      <tr><td><code>keystat card</code> · <code>export</code></td><td>The weekly picture; CSV, JSON and ActivityWatch files</td></tr>
+      <tr><td><code>keystat sync</code></td><td>Sync totals between your Macs through a folder</td></tr>
+      <tr><td><code>keystat store</code></td><td>Exactly what is stored; delete it all</td></tr>
+      <tr><td><code>keystat setup</code> · <code>login</code> · <code>link</code></td><td>First-run setup, start at login, the command on your PATH</td></tr>
+      <tr><td><code>keystat open</code> · <code>uninstall</code></td><td>Open the dashboard; remove everything</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="missing">
+  <h2>Not built</h2>
+  <p class="lede">Each of these needs something this Mac does not have.</p>
+  <ul class="features">
+    <li><div><h3>Apple Shortcuts actions and Focus-mode modes</h3><p>Both rely on a build step that only an Xcode project runs. Keystat is built without one.</p></div>
+      <div class="state"><span class="pill none">Not built</span></div></li>
+    <li><div><h3>iCloud sync</h3><p>Needs an Apple entitlement tied to a Developer ID. Folder sync stands in for it.</p></div>
+      <div class="state"><span class="pill none">Not built</span></div></li>
+    <li><div><h3>A hosted leaderboard server and its web page</h3><p>The server exists and passes its tests on this Mac. It needs somewhere to run.</p></div>
+      <div class="state"><span class="pill none">Not built</span></div></li>
+    <li><div><h3>A published release</h3><p>The one-line installer, the Homebrew tap, <code>keystat update</code> and the editor extension's marketplace listings all wait on a public place to publish, and for Homebrew a notarized build.</p></div>
+      <div class="state"><span class="pill none">Not built</span></div></li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<footer>Keystat is a working name. Figures in screenshots come from simulated typing.</footer>
+
+</body>
+</html>

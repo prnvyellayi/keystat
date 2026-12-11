@@ -1,0 +1,38 @@
+{
+  "name": "keystat-editor",
+  "displayName": "Keystat for editors",
+  "description": "Tells the Keystat Mac app which language you typed in and how error counts changed. Counts, language names and times only: never code, file names or anything typed. No network.",
+  "version": "0.1.0",
+  "publisher": "keystat",
+  "license": "MIT",
+  "private": true,
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Other"],
+  "keywords": ["typing", "stats", "keystat", "privacy"],
+  "main": "./out/extension.js",
+  "extensionKind": ["ui"],
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": true },
+    "virtualWorkspaces": { "supported": "limited", "description": "Only documents with the file or vscode-remote scheme are counted." }
+  },
+  "contributes": {
+    "commands": [
+      { "command": "keystat.showWhatIsRecorded", "title": "Keystat: Show What This Extension Records" }
+    ]
+  },
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=out/extension.js",
+    "typecheck": "tsc --noEmit -p .",
+    "build:tests": "esbuild src/test/*.test.ts src/integration/suite.ts --bundle --platform=node --format=cjs --external:vscode --outdir=out/test --out-extension:.js=.js",
+    "test": "npm run typecheck && npm run build:tests && node --test \"out/test/test/*.test.js\"",
+    "package": "npm run build && vsce package --no-dependencies --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "^3.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.4.0"
+  }
+}
