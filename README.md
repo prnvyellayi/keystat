@@ -535,9 +535,11 @@ what was tried and what the system said.
 
 **Written but not verified:**
 
-- Leaderboards beyond localhost: the service is deployed on Vercel and its page and routing
-  answer, but until a MongoDB address is set there it refuses every request, so the app has
-  never talked to it. The agent's hourly `keystat-sync push` and `ranks`, the Boards buttons clicked in the
+- Leaderboards on the hosted service (Vercel and MongoDB Atlas): the released app's `keystat board`
+  commands run against it with two simulated databases: register, a taken handle refused, join,
+  create, push, rankings, the public board's data, unsigned reads of a private board refused, and
+  delete. The web page's data address was checked this way; the page itself has not been looked
+  at in a browser. The agent's hourly `keystat-sync push` and `ranks`, the Boards buttons clicked in the
   real dashboard, and `keystat-sync` inside a bundle built by `scripts/bundle.sh` have not been
   run.
 - Everything above in the running agent. None of it has been run with the app capturing:
