@@ -62,6 +62,7 @@ public struct BoardsView: View {
     @State private var mode: String
     @State private var metric: String
     @State private var confirmingLeave = false
+    @State private var newHandle = ""
 
     /// `databaseURL` names the data folder: the rankings file sits beside the database. `mode`
     /// and `metric` are what the pickers start on.
@@ -131,15 +132,35 @@ public struct BoardsView: View {
                 Text("Nobody on a board has extra powers or sees more than the ranked list. You can hide your rank and stay a member, and you can delete everything you sent.")
                     .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(.secondary)
-                Text("To start, in Terminal:").padding(.top, 4)
-                CommandLine_(text: "keystat board server <address of a Keystat board server>")
-                CommandLine_(text: "keystat board register <handle>")
-                CommandLine_(text: "keystat board join global")
-                Text("A handle is public: 3 to 24 letters, digits, _ or -. `keystat board preview` prints exactly what would be sent, and sends nothing.")
+                Text("Pick a handle to join the global board:").padding(.top, 4)
+                HStack {
+                    TextField("handle", text: $newHandle)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(maxWidth: 220)
+                        .onSubmit(signUp)
+                    Button("Join the global board", action: signUp)
+                        .buttonStyle(.borderedProminent)
+                        .disabled(model.busy != nil || !Boards.isValidHandle(newHandle))
+                }
+                Text("A handle is public: 3 to 24 letters, digits, _ or -. Joining sends your last \(Boards.pushDays) days of totals now and keeps them up to date hourly. `keystat board preview` in Terminal prints exactly what is sent, and sends nothing.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Or in Terminal:").font(.caption).foregroundStyle(.secondary).padding(.top, 2)
+                CommandLine_(text: "keystat board register <handle>")
+                CommandLine_(text: "keystat board join global")
             }
         }
+    }
+
+    /// Registers the handle, joins the global board, sends the recent days and fetches the
+    /// rankings. Each step is `keystat-sync`, the only part of Keystat that uses the network.
+    private func signUp() {
+        guard Boards.isValidHandle(newHandle) else { return }
+        model.run(
+            [["register", newHandle], ["join", "global"], ["push"], ["ranks"]],
+            doing: "Joining the global board as \(newHandle)…"
+        )
     }
 
     // MARK: - Rankings

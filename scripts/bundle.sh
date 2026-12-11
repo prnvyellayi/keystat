@@ -17,8 +17,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-VERSION="0.1.0"
-BUILD="1"
+VERSION="0.1.1"
+BUILD="2"
 APP="${KEYSTAT_APP_DIR:-build}/Keystat.app"
 BUNDLE_ID="${KEYSTAT_BUNDLE_ID:-app.keystat.Keystat}"
 WIDGET_SNAPSHOT="${KEYSTAT_WIDGET_SNAPSHOT:-Library/Application Support/Keystat/widget.json}"

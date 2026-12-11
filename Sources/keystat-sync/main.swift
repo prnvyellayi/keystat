@@ -11,7 +11,8 @@ import KeystatStore
 let usage = """
 keystat-sync: opt-in leaderboards. Sends daily aggregates only; never what you type.
 
-  keystat-sync server <url>       Set the leaderboard server (https, or http://localhost)
+  keystat-sync server <url>       Use another leaderboard server (https, or http://localhost)
+                                  instead of \(PublicService.address)
   keystat-sync register <handle>  Register a handle (3 to 24 of A-Z a-z 0-9 _ -)
   keystat-sync create <name>      Create a board and join it; prints its code
   keystat-sync join <code>        Join a board (`global` is the board of everyone who opted in)
@@ -29,11 +30,26 @@ func warn(_ text: String) {
 
 let files = BoardsFiles()
 
-func credentials() throws -> BoardsCredentials {
-    guard let saved = try files.loadCredentials() else {
+enum PublicService {
+    /// The public Keystat board service, used until `keystat board server` names another. A
+    /// static, not a top-level `let`: the usage text above is built before any top-level value
+    /// declared after it exists.
+    static let address = "https://keystat-boards.vercel.app"
+}
+
+/// The server to use when none has been saved. `KEYSTAT_BOARDS_SERVER` replaces the public one;
+/// set to nothing it means "no default", which is how the tests keep away from the real service.
+func defaultServer() throws -> String {
+    guard let override = ProcessInfo.processInfo.environment["KEYSTAT_BOARDS_SERVER"] else { return PublicService.address }
+    if override.isEmpty {
         throw SyncError(message: "No leaderboard server is set. Run `keystat board server <url>` first.")
     }
-    return saved
+    do { return try Boards.serverAddress(override) } catch let error as BoardsError { throw SyncError(message: error.description) }
+}
+
+func credentials() throws -> BoardsCredentials {
+    if let saved = try files.loadCredentials() { return saved }
+    return BoardsCredentials(server: try defaultServer())
 }
 
 func registeredClient() throws -> Client {

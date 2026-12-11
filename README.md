@@ -117,12 +117,12 @@ Set `KEYSTAT_DB` to point every binary at a different file.
 
 ## Leaderboards
 
-Opt-in, and off until you register a handle. The service runs at
-`https://keystat-boards.vercel.app`; the app has no built-in server address, so you give it that
-one, or one you run yourself.
+Opt-in, and off until you register a handle. The app uses the public service at
+`https://keystat-boards.vercel.app`, whose front page shows the global board. Sign up in the
+dashboard's Boards section (a handle and one button) or in Terminal:
 
 ```sh
-keystat board server https://keystat-boards.vercel.app   # https only, except localhost and 127.0.0.1
+keystat board server <url>                    # only to use another server; https, except localhost
 keystat board preview                         # exactly what would be sent; sends nothing
 keystat board register <handle>               # 3 to 24 of A-Z a-z 0-9 _ -; public
 keystat board join global                     # or: keystat board create <name>, join <code>
@@ -606,7 +606,7 @@ what was tried and what the system said.
 - Widgets that macOS will show. The extension is built and embedded, but needs a build signed by
   a team (Developer ID or development certificate) to be accepted; this Mac has no signing
   identity. With one, an App Group (`<team id>.app.keystat`) could replace the read exception.
-- Avatars, player reports and bans on the leaderboards, and a server address built into the app.
+- Avatars, player reports and bans on the leaderboards.
 - iCloud sync through CloudKit (folder sync stands in), Focus filter modes, Apple Shortcuts actions.
 - A published Homebrew tap (the cask generator exists; publishing needs a notarized build),
   notarization, `keystat update`.

@@ -47,6 +47,13 @@
   th.num, td.num { text-align: right; }
   .state { padding: 44px 24px; text-align: center; color: var(--soft); }
   .state strong { display: block; color: var(--ink); font-size: 18px; margin-bottom: 4px; }
+  .join { margin-top: 36px; }
+  .join h2 { font-size: 20px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .join p { color: var(--soft); margin: 6px 0; }
+  .join ol { padding-left: 20px; margin: 12px 0; }
+  .join li { margin: 8px 0; }
+  code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--row);
+         border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; overflow-wrap: anywhere; }
   footer { margin-top: 28px; color: var(--soft); font-size: 14px; }
   footer p { margin: 6px 0; }
   @media (max-width: 560px) { .week { margin-left: 0; } .mins { display: none; } h1 { font-size: 28px; } }
@@ -91,6 +98,17 @@
     </table>
     <div class="state" id="state" role="status"><strong>Loading the board…</strong></div>
   </div>
+
+  <section class="join">
+    <h2>Get on the board</h2>
+    <p>You sign up from the Keystat app on your Mac, not here: your handle is tied to that Mac, and only totals it has counted are ever sent.</p>
+    <ol>
+      <li>Install Keystat: <code>curl -fsSL https://raw.githubusercontent.com/prnvyellayi/keystat/main/scripts/get-keystat.sh | sh</code></li>
+      <li>Open the Keystat menu-bar panel, choose Dashboard, then <strong>Boards</strong>. Type a handle and press <strong>Join the global board</strong>.</li>
+      <li>Or in Terminal: <code>keystat board register yourhandle</code> then <code>keystat board join global</code></li>
+    </ol>
+    <p>Type for 120 active minutes in a week and you appear here. Hide your rank or delete everything you sent at any time: <code>keystat board hide on</code>, <code>keystat board delete-me</code>.</p>
+  </section>
 
   <footer>
     <p id="explain"></p>

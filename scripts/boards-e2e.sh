@@ -33,7 +33,8 @@ step() { echo; echo "== $*"; }
 # keystat for person a or b, against that person's scratch data only.
 ks() {
     local who="$1"; shift
-    KEYSTAT_DB="$WORK/$who/keystat.sqlite" KEYSTAT_SPOOL="$WORK/$who/spool" "$BIN/keystat" "$@"
+    # KEYSTAT_BOARDS_SERVER set to nothing: no default server, so nothing here can reach the real one.
+    KEYSTAT_BOARDS_SERVER="" KEYSTAT_DB="$WORK/$who/keystat.sqlite" KEYSTAT_SPOOL="$WORK/$who/spool" "$BIN/keystat" "$@"
 }
 
 # Runs a command, prints what it printed, and checks its exit status and a phrase in its output.

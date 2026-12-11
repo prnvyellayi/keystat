@@ -13,6 +13,8 @@ see docs/delegation.md before delegating.
   places see characters: `TypingEngine` in the app, and the change handler in
   `editor-extension/src/extension.ts`, which reads inserted text for its length and shape and drops
   it. Everything either hands out is counts, timings and, from the extension, language names.
+  Two text fields of the app's own are apart from this: the practice drill box, and the handle box
+  in the Boards section, whose text is the public handle the person chose to send.
 - Network code lives only in the `keystat-sync` target (opt-in leaderboards). The agent, the CLI,
   the UI and the libraries they link stay free of it: no URLSession, no sockets. They reach the
   leaderboard service only by starting `keystat-sync` as a child process. `NetworkBoundaryTests`
